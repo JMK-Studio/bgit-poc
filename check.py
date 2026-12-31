@@ -36,8 +36,10 @@ with tempfile.TemporaryDirectory() as tmp:
     repo = Path(tmp)
     env = dict(PATH=os.environ["PATH"], HOME=tmp, GIT_CONFIG_GLOBAL="/dev/null",
                GIT_CONFIG_NOSYSTEM="1", BLOODTOOLS_TELEMETRY="0", BGIT_LOCK_FENCE="1")
-    git("clone", "--no-local", "-q", str(root), ".")
+    git("clone", "--no-local", "-q", "-b", "main", str(root), ".")
     for branch in ("clean", "feature"):
+        if not git("branch", "-r", "--list", "origin/" + branch):
+            git("fetch", str(root), f"refs/remotes/origin/{branch}:refs/remotes/origin/{branch}")
         git("branch", branch, "origin/" + branch)
     git("config", "user.name", "Fixture")
     git("config", "user.email", "fixture@example.invalid")
